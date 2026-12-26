@@ -330,7 +330,9 @@ where
 
         let mut res = T::one();
         for i in 0..dim {
-            res *= unsafe { self.diag.vget_unchecked(i).clone() };
+            let d = unsafe { self.diag.vget_unchecked(i).clone() };
+            // Q contains a reflection of the last `dim - i` rows, scaled by the sign of `d`.
+            res *= -d.clone().signum().powi((dim - i) as i32) * T::from_real(d.modulus());
         }
 
         res * self.p.determinant()

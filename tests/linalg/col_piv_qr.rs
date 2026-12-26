@@ -1,6 +1,6 @@
 #[cfg_attr(rustfmt, rustfmt_skip)]
 
-use na::Matrix4;
+use na::{Complex, DMatrix, Matrix3, Matrix4};
 
 #[test]
 fn col_piv_qr() {
@@ -20,6 +20,27 @@ fn col_piv_qr() {
     p.inv_permute_columns(&mut qr);
 
     assert!(relative_eq!(m, qr, epsilon = 1.0e-7));
+}
+
+#[test]
+fn col_piv_qr_determinant_sign() {
+    for dim in 1..6 {
+        let identity = DMatrix::<f64>::identity(dim, dim);
+        assert_relative_eq!(identity.col_piv_qr().determinant(), 1.0, epsilon = 1.0e-7);
+    }
+
+    let m = Matrix3::new(2.0, -1.0, 0.5, 1.0, 3.0, -2.0, 0.0, 4.0, 1.0);
+    let expected = m.determinant();
+    assert_relative_eq!(m.col_piv_qr().determinant(), expected, epsilon = 1.0e-7);
+    assert_relative_eq!((-m).col_piv_qr().determinant(), -expected, epsilon = 1.0e-7);
+
+    let i = Complex::new(0.0, 1.0);
+    let c = m.map(|x| Complex::new(x, 0.0)) * i;
+    assert_relative_eq!(
+        c.col_piv_qr().determinant(),
+        -i * expected,
+        epsilon = 1.0e-7
+    );
 }
 
 #[cfg(feature = "proptest-support")]
